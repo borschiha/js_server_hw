@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>API Tasks</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        ul { margin-top: 10px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+<h2>Завдання 1 — Поради за ключовим словом</h2>
+<input type="text" id="advice-keyword" placeholder="Введіть слово">
+<button onclick="fetchAdviceByKeyword()">Шукати</button>
+<div id="advice-container"></div>
+
+<hr>
+
+<h2>Завдання 2 — Список порід собак</h2>
+<button onclick="fetchDogBreeds()">Завантажити породи</button>
+<ul id="breed-list"></ul>
+
+<hr>
+
+<h2>Завдання 3 — Випадкова цитата</h2>
+<button onclick="fetchRandomQuote()">Отримати цитату</button>
+<div id="quote-container"></div>
+
+<hr>
+
+<h2>Завдання 4 — Інформація про країну</h2>
+<input type="text" id="country-name" placeholder="Назва країни">
+<button onclick="fetchCountryByName()">Пошук</button>
+<div id="country-info"></div>
+
+<script>
+/* Завдання 1  */
+
+function fetchAdviceByKeyword() {
+    const keyword = document.getElementById("advice-keyword").value;
+    const container = document.getElementById("advice-container");
+    container.innerHTML = "";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", `https://api.adviceslip.com/advice/search/${keyword}`);
+    xhr.onload = function () {
+        if (xhr.status === 200) {
+            const data = JSON.parse(xhr.responseText);
+
+            if (data.slips) {
+                data.slips.forEach(item => {
+                    const p = document.createElement("p");
+                    p.textContent = item.advice;
+                    container.appendChild(p);
+                });
+            } else {
+                container.textContent = "Поради не знайдені";
+            }
+        } else {
+            container.textContent = "Помилка запиту";
+        }
+    };
+
+    xhr.onerror = function () {
+        container.textContent = "Помилка з'єднання";
+    };
+
+    xhr.send();
+}
+
+
+/* Завдання 2  */
+
+function fetchDogBreeds() {
+    const list = document.getElementById("breed-list");
+    list.innerHTML = "";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "https://dog.ceo/api/breeds/list/all");
+    xhr.onload = function () {
+        if (xhr.status === 200) {
+            const data = JSON.parse(xhr.responseText);
+            const breeds = data.message;
+
+            for (let breed in breeds) {
+                const li = document.createElement("li");
+                li.textContent = breed;
+                list.appendChild(li);
+            }
+        } else {
+            console.error("Помилка отримання порід");
+        }
+    };
+
+    xhr.onerror = function () {
+        console.error("Помилка з'єднання");
+    };
+
+    xhr.send();
+}
+
+
+/* Завдання 3  */
+
+function fetchRandomQuote() {
+    const container = document.getElementById("quote-container");
+    container.innerHTML = "";
+
+    fetch("https://api.api-ninjas.com/v1/quotes", {
+        headers: {
+            "X-Api-Key": "2fdPozAm1GjGgIKMZsYYrg==M8UfVhgnz7HB6ATQ"
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const quote = data[0];
+        container.innerHTML = `<p>"${quote.quote}"</p><strong>- ${quote.author}</strong>`;
+    })
+    .catch(error => {
+        console.error("Помилка отримання цитати", error);
+    });
+}
+
+
+/* Завдання 4 */
+
+function fetchCountryByName() {
+    const name = document.getElementById("country-name").value;
+    const container = document.getElementById("country-info");
+    container.innerHTML = "";
+
+    fetch(`https://restcountries.com/v3.1/name/${name}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Країна не знайдена");
+            }
+            return response.json();
+        })
+        .then(data => {
+            const country = data[0];
+
+            container.innerHTML = `
+                <h3>${country.name.common}</h3>
+                <p>Столиця: ${country.capital}</p>
+                <p>Регіон: ${country.region}</p>
+                <p>Населення: ${country.population}</p>
+                <img src="${country.flags.png}" width="150">
+            `;
+        })
+        .catch(() => {
+            container.innerHTML = "<p class='error'>Країна не знайдена</p>";
+        });
+}
+</script>
+
+</body>
+</html>
